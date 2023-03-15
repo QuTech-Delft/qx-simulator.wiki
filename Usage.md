@@ -1,5 +1,3 @@
-# Usage
-
 ## Running the simulator from Python
 
 ### Python API
