@@ -1,7 +1,3 @@
-Installation
-============
-
-
 Installation of the Python package
 ----------------------------------
 
