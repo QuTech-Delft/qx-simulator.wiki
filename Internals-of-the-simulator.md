@@ -1,5 +1,3 @@
-# Internals of the simulator
-
 ## Sparse state vector
 
 QX-simulator internally represents a quantum state using a hash table mapping kets (e.g. $\left| 0010110 \right>$) to
