@@ -1,5 +1,3 @@
-# Output
-
 ## Contents of the output
 
 As described in :ref:`usage`, the simulator can output to stdout (C++ executable version and old Python API), json (C++ executable and Python) and as a `SimulationResult` object (Python API).
