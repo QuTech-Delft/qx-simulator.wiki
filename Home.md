@@ -1,5 +1,4 @@
-Welcome to QX-simulator's documentation!
-=======================================
+**Welcome to QX-simulator's documentation!**
 
 QX-simulator is a simulator for [cQasm](https://libqasm.readthedocs.io/en/latest/index.html) quantum circuits.
 
