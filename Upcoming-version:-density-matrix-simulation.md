@@ -149,11 +149,19 @@ So, for example, an operation with signature `"qqd"` has a single static operand
 ```
 import typing
 def crx(theta: float):
-  u = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, math.cos(theta/2), -j*math.sin(theta / 2)], [0, 0, -j*math.sin(theta/2), math.cos(theta/2)]])
-
+  u = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, math.cos(theta/2), -1j*math.sin(theta / 2)], [0, 0, -1j*math.sin(theta/2), math.cos(theta/2)]])
   return [u]
 
 operations = {"x": ("q", x), "crx": ("qqd", crx)}
 
 print(qxelarator.execute_string("version 1.0;qubits 2; x q[0]; crx q[0], q[1], 2.5421", operations=operations))
+```
+
+The result is:
+```
+State:
+{'01': (0.29527785388641337+0j), '11': -0.9554114239448018j}
+
+Measurement register probabilities:
+{'00': 0.9999999999999999}
 ```
