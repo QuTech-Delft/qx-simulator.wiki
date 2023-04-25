@@ -166,13 +166,30 @@ Measurement register probabilities:
 {'00': 0.9999999999999999}
 ```
 
+### Classical bits as operands and custom measurement operators
+
+In the new simulator, classical bits are no longer implicit in the input cQasm. This is to remove ambiguity and allow specifying operations completely, **including their classical effects**. Classical bits as dynamic operands will behave like qubits, that is, **they are operated on by matrices**. For example, if a custom operation takes as operands a qubit and a classical bit, its Kraus matrices need to be of size 4 * 4. This allows to specify precisely which output 0 or 1 corresponds to which Kraus operation, or you could even define operations which always set a classical bit to 1.
+
+In this regard, the classical `not` gate is defined using the same matrix as the quantum Pauli-X gate.
+
+To see all the power of this approach, let's define measurement operators in a basis defined by an arbitrary angle. Given $\theta \in \mathbb{R}$ an angle, define
+$$\left| \psi_0 \right> = \cos(\theta) \left| 0 \right> + \sin(\theta) \left|1\right> \ \text{and}$$
+$$\left| \psi_1 \right> = -\sin(\theta) \left| 0 \right> + \cos(\theta) \left|1\right>\ \text{.}$$
+
+This gives the following projections
+$$\left| \psi_0 \right> \left< \psi_0 \right| = \dots$$
+
+To be continued.
+
 ### Kraus operators specification
 
-As described in textbooks, a quantum operation $\mathcal(E)$ is only valid when its associated Kraus operators $E_1, \dots, E_n$ satisfy the following inequality:
-$$\sum_i E_i^\dagger E_i <= I$$
+As described in textbooks, a quantum operation $\mathcal{E}$ is defined by its associated Kraus operators $E_1, \dots, E_n$ such that for a density operator $\rho$:
+$$\mathcal{E}(\rho) = \sum_i E_i \rho E_i^\dagger$$
+and is **only valid** if those satisfy the following inequality:
+$$\sum_i E_i^\dagger E_i \le I\ \text{,}$$
 which means that the maximum of the eigenvalues of the left member (spectral radius) is not greater than one. This is called the trace-preserving, or trace-non-increasing property.
 
-This is checked by the simulator, if we try to specify an operation that doesn't satisfy this requirement, a `SimulationError` is output:
+This is checked by the simulator using a power-iteration eigenvalues algorithm; if we try to specify an operation that doesn't satisfy this requirement, a `SimulationError` is output:
 ```pycon
 >>> qxelarator.execute_string("version 1.0;qubits 1;myop q[0]", operations = {"myop": ("q", lambda: [np.array([[1, 1], [0, 1]])])})
 Quantum simulation error: Kraus operators for operation myop are not non-trace-increasing
