@@ -96,7 +96,7 @@ array([[0.66711886+0.j, 0.        +0.j, 0.        +0.j, 0.        +0.j],
 With the new version of QX-simulator, every single instruction in the circuit can be specified from Python (or C++). This includes quantum channels with parameters, which need to be passed as lambdas. This is all done with the `operations` parameter to `qxelarator.execute_string`. A valid `operations` parameter is a Python dict whose keys are strings (the names of the operations) and whose values are tuples consisting of a signature (a string) and a Python callable returning a list of Kraus operators (numpy arrays).
 
 For example, the amplitude damping channel as described by Nielsen & Chuang can be defined as such:
-```
+```python
 import numpy as np
 import math
 
@@ -146,7 +146,7 @@ Static operands are integers `"i"` and floating-point numbers `"d"`. Their value
 
 So, for example, an operation with signature `"qqd"` has two dynamic qubit operands and a single float static operand and therefore its generation function need to be callable with a single float parameter. An example of such an operation could be a controlled rotation:
 
-```
+```python
 import typing
 def crx(theta: float):
   u = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, math.cos(theta/2), -1j*math.sin(theta / 2)], [0, 0, -1j*math.sin(theta/2), math.cos(theta/2)]])
