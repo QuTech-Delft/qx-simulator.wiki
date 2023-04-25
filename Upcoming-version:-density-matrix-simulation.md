@@ -142,9 +142,9 @@ So, defining an operation `"op"` with signature `"iqd"` means that `op 3, q[2], 
 
 ### Static vs dynamic operands
 
-Static operands are integers `"i"` and floating-point numbers `"d"`. Their value is directly present in the circuit and they are passed in the proper ordering to the Kraus-operators generation function specified in the `operations` parameter.
+Static operands are integers `"i"` and floating-point numbers `"d"`. Their value is directly present in the input circuit and they are passed in the proper ordering to the Kraus-operators generation function specified in the `operations` parameter. Other operand types (qubit and classical bits) are dynamic operands. Their state is only known during execution of the circuit.
 
-So, for example, an operation with signature `"qqd"` has a single static operand and therefore its generation function need to be callable with a single float operand. An example of such an operation could be a controlled rotation:
+So, for example, an operation with signature `"qqd"` has two dynamic qubit operands and a single float static operand and therefore its generation function need to be callable with a single float parameter. An example of such an operation could be a controlled rotation:
 
 ```
 import typing
@@ -165,3 +165,19 @@ State:
 Measurement register probabilities:
 {'00': 0.9999999999999999}
 ```
+
+### Kraus operators specification
+
+As described in textbooks, a quantum operation $\mathcal(E)$ is only valid when its associated Kraus operators $E_1, \dots, E_n$ satisfy the following inequality:
+$$\sum_i E_i^\dagger E_i <= I$$
+which means that the maximum of the eigenvalues of the left member (spectral radius) is not greater than one. This is called the trace-preserving, or trace-non-increasing property.
+
+This is checked by the simulator, if we try to specify an operation that doesn't satisfy this requirement, a `SimulationError` is output:
+```pycon
+>>> qxelarator.execute_string("version 1.0;qubits 1;myop q[0]", operations = {"myop": ("q", lambda: [np.array([[1, 1], [0, 1]])])})
+Quantum simulation error: Kraus operators for operation myop are not non-trace-increasing
+```
+
+Note that in some settings it is the case that quantum operations are always considered trace-preserving, that is, the inequality in the above expression is in fact an equality. In the future, we could add an option to enable trace-decreasing quantum operations, and disable it by default.
+
+When trace-decreasing operations are used, the state vectors and density matrices obtained by the simulation don't have the usual properties of squared norms of amplitudes summing to 1 or trace equal to 1, respectively. Currently in the debug version of QX-simulator (therefore not the released Python package) there are assertions which check for those properties, which means that those will crash the program if such trace-decreasing operations are used. The desired behavior is to be discussed with users.
