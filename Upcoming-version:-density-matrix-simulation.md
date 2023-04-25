@@ -27,5 +27,46 @@ qubits 1
 h q[0]
 measure q[0], b[0]
 """)
+
+Density matrix:
+[[0.5+0.j 0. +0.j]
+ [0. +0.j 0.5+0.j]]
+
+Measurement register probabilities:
+{'1': 0.4999999999999999, '0': 0.4999999999999999}
+```
+
+## Example output of a simple pure state
+
+```pycon
+>>> qxelarator.execute_string("""
+version 1.0
+qubits 1
+
+h q[0]
+""")
+
+State:
+{'0': (0.7071067811865475+0j), '1': (0.7071067811865475+0j)}
+
+Measurement register probabilities:
+{'0': 0.9999999999999998}
+```
+
+## Output
+
+In case the simulation fails for whatever reason, a `SimulationError` object is returned with a string content, like before. Error messages have been improved a lot.
+
+```pycon
+>>> output = qxelarator.execute_string("""bl;""")
+>>> output
+Quantum simulation error: Error: <unknown>:1:1: syntax error
+>>> output.message
+'Error: <unknown>:1:1: syntax error'
+```
+
+```pycon
+>>> qxelarator.execute_string("""version 1.0;qubits 1;not q[0]""").message
+'Requested operation 'not' with signature (Qubit), but the registered operation with that name has signature (ClassicalBit)'
 ```
 
