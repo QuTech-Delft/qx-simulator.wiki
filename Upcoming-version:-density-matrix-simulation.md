@@ -55,7 +55,7 @@ Measurement register probabilities:
 
 ## Output
 
-In case the simulation fails for whatever reason, a `SimulationError` object is returned with a string content, like before. Error messages have been improved a lot.
+In case the simulation fails for whatever reason, a `SimulationError` object is returned with a string content, like before.
 
 ```pycon
 >>> output = qxelarator.execute_string("""bl;""")
@@ -65,8 +65,67 @@ Quantum simulation error: Error: <unknown>:1:1: syntax error
 'Error: <unknown>:1:1: syntax error'
 ```
 
+Error messages have been improved a lot:
+
 ```pycon
 >>> qxelarator.execute_string("""version 1.0;qubits 1;not q[0]""").message
 'Requested operation 'not' with signature (Qubit), but the registered operation with that name has signature (ClassicalBit)'
 ```
 
+If the simulation succeeds, there are three fields: `state`, `densityMatrix` and `results`. For a pure state, `SimulationResult.densityMatrix` is `None`. However, the inference of purity of the state is not perfect: you might get a density matrix even though the state is pure.
+```pycon
+>>> output = qxelarator.execute_string("""version 1.0;qubits 1;x q[0]""")
+>>> output.state
+{'1': (1+0j)}
+>>> output.densityMatrix
+>>> output.results
+{'0': 1.0}
+```
+
+For a mixed state:
+```pycon
+>>> qxelarator.execute_string("""version 1.0;qubits 2;rx q[0], 1.23;measure q[0], b[0]""").densityMatrix
+array([[0.66711886+0.j, 0.        +0.j, 0.        +0.j, 0.        +0.j],
+       [0.        +0.j, 0.33288114+0.j, 0.        +0.j, 0.        +0.j],
+       [0.        +0.j, 0.        +0.j, 0.        +0.j, 0.        +0.j],
+       [0.        +0.j, 0.        +0.j, 0.        +0.j, 0.        +0.j]])
+```
+
+## Writing quantum operations
+
+With the new version of QX-simulator, every single instruction in the circuit can be specified from Python (or C++). This includes quantum channels with parameters, which need to be passed as lambdas. This is all done with the `operations` parameter to `qxelarator.execute_string`. A valid `operations` parameter is a Python dict whose keys are strings (the names of the operations) and whose values are tuples consisting of a signature (a string) and a Python callable returning a list of Kraus operators (numpy arrays).
+
+For example, the amplitude damping channel as described by Nielsen & Chuang can be defined as such:
+```
+import numpy as np
+import math
+
+def amplitude_damping_channel(gamma):
+  k0 = np.array([[1, 0                   ],
+                 [0, math.sqrt(1 - gamma)]])
+  k1 = np.array([[0, math.sqrt(gamma)],
+                 [0, 0               ]])
+  return [k0, k1]
+
+amplitude_damping_channel_signature = "qd" # first argument is a qubit, second is a double/floating point number
+
+def x():
+  return [np.array([[0, 1], [1, 0]])] # Needs to be an array even though there is a single Kraus operator.
+
+operations = {"ampl_damp": (amplitude_damping_channel_signature, amplitude_damping_channel), "x": ("q", x)}
+
+simulationOutput = qxelarator.execute_string("version 1.0; qubits 1; x q[0]; ampl_damp q[0], 0.8", operations=operations)
+print(simulationOutput.densityMatrix)
+```
+
+which should print:
+```
+Density matrix:
+[[0.8+0.j 0. +0.j]
+ [0. +0.j 0.2+0.j]]
+
+Measurement register probabilities:
+{'0': 0.9999999999999999}
+```
+
+Note that unfortunately, at the moment, passing operations means having to redefine ALL operations without being able to use the default ones (which is why the Pauli X matrix had to be defined above). This is annoying and can be fixed soon.
