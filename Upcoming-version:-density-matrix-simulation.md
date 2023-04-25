@@ -129,3 +129,31 @@ Measurement register probabilities:
 ```
 
 Note that unfortunately, at the moment, passing operations means having to redefine ALL operations without being able to use the default ones (which is why the Pauli X matrix had to be defined above). This is annoying and can be fixed soon.
+
+### Signature of quantum operations
+
+As already seen above, quantum operations need to be specified with a "signature" which defines the types of arguments they can be called with in the input cQasm file or string, from left to right. The types correspond to characters in the strings and are as follows:
+- "q" is a qubit, e.g. `q[2]`,
+- "b" is a classical bit (from the measurement register), e.g. `b[4]`,
+- "d" is a floating-point value, e.g. `3.14159`
+- "i" is a signed integer, e.g. `3` or `-8`.
+
+So, defining an operation `"op"` with signature `"iqd"` means that `op 3, q[2], 0.23` is a valid call, however `op q[2], 2.3` is not. The order, types and number of the operands must match the signature exactly. Otherwise, a `SimulationError` object is returned.
+
+### Static vs dynamic operands
+
+Static operands are integers `"i"` and floating-point numbers `"d"`. Their value is directly present in the circuit and they are passed in the proper ordering to the Kraus-operators generation function specified in the `operations` parameter.
+
+So, for example, an operation with signature `"qqd"` has a single static operand and therefore its generation function need to be callable with a single float operand. An example of such an operation could be a controlled rotation:
+
+```
+import typing
+def crx(theta: float):
+  u = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, math.cos(theta/2), -j*math.sin(theta / 2)], [0, 0, -j*math.sin(theta/2), math.cos(theta/2)]])
+
+  return [u]
+
+operations = {"x": ("q", x), "crx": ("qqd", crx)}
+
+print(qxelarator.execute_string("version 1.0;qubits 2; x q[0]; crx q[0], q[1], 2.5421", operations=operations))
+```
