@@ -198,3 +198,9 @@ Quantum simulation error: Kraus operators for operation myop are not non-trace-i
 Note that in some settings it is the case that quantum operations are always considered trace-preserving, that is, the inequality in the above expression is in fact an equality. In the future, we could add an option to enable trace-decreasing quantum operations, and disable it by default.
 
 When trace-decreasing operations are used, the state vectors and density matrices obtained by the simulation don't have the usual properties of squared norms of amplitudes summing to 1 or trace equal to 1, respectively. Currently in the debug version of QX-simulator (therefore not the released Python package) there are assertions which check for those properties, which means that those will crash the program if such trace-decreasing operations are used. The desired behavior is to be discussed with users.
+
+## Performance
+
+The new simulator is designed to offer **zero-cost density matrix simulation when all operations are unitaries and computational-basis measurements**. That is, when a circuit consists of only unitaries and measure_z, the runtime of a simulation should be in the same order of magnitude compared to the previous state-vector simulator that was non-deterministically branching as mixed-states were created.
+
+This means that the previous state-vector simulator is obsolete and completely superseeded by this new release.
