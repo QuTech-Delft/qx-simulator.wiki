@@ -168,7 +168,9 @@ Measurement register probabilities:
 
 ### Classical bits as operands and custom measurement operators
 
-In the new simulator, classical bits are no longer implicit in the input cQasm. This is to remove ambiguity and allow specifying operations completely, **including their classical effects**. Classical bits as dynamic operands will behave like qubits, that is, **they are operated on by matrices**. For example, if a custom operation takes as operands a qubit and a classical bit, its Kraus matrices need to be of size 4 * 4. This allows to specify precisely which output 0 or 1 corresponds to which Kraus operation, or you could even define operations which always set a classical bit to 1.
+In the new simulator, classical bits are no longer implicit in the input cQasm. This is to remove ambiguity and allow specifying operations completely, **including their classical effects**. Classical bits as dynamic operands will behave like qubits, that is, **they are operated on by matrices**. They need to be thought of as **ancilla qubits storing the results of operations**. When retrieving the final density matrix, they are traced out. This approach is required to account for intermediate measurements inside the circuit, in the density matrix simulation framework, without having to use an increasing number of ancilla qubits which would be required by the deferred measurement technique.
+
+For example, if a custom operation takes as operands a qubit and a classical bit, its Kraus matrices need to be of size 4 * 4. This allows to specify precisely which output 0 or 1 corresponds to which Kraus operation, or you could even define operations which always set a classical bit to 1.
 
 In this regard, the classical `not` gate is defined using the same matrix as the quantum Pauli-X gate.
 
