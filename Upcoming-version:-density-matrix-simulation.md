@@ -172,14 +172,54 @@ In the new simulator, classical bits are no longer implicit in the input cQasm. 
 
 In this regard, the classical `not` gate is defined using the same matrix as the quantum Pauli-X gate.
 
-To see all the power of this approach, let's define measurement operators in a basis defined by an arbitrary angle. Given $\theta \in \mathbb{R}$ an angle, define
-$$\left| \psi_0 \right> = \cos(\theta) \left| 0 \right> + \sin(\theta) \left|1\right> \ \text{and}$$
-$$\left| \psi_1 \right> = -\sin(\theta) \left| 0 \right> + \cos(\theta) \left|1\right>\ \text{.}$$
+To see all the power of this approach, let's define measurement operators in the bell basis, as described [on Wikipedia](https://en.wikipedia.org/wiki/Bell_state#Bell_basis):
+$$\left| \Psi^+ \right> = \frac{1}{\sqrt{2}} \left( \left| 00 \right> + \left| 11 \right> \right)$$
+$$\left| \Psi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 00 \right> - \left| 11 \right> \right)$$
+$$\left| \Phi^+ \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> + \left| 10 \right> \right)$$
+$$\left| \Phi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> - \left| 10 \right> \right)$$
 
-This gives the following projections
-$$\left| \psi_0 \right> \left< \psi_0 \right| = \dots$$
+Assume we want to write the result of the measurement in two classical bits $b_0b_1$ such that measuring $\left| \Psi^+ \right>$ (respectively $\left| \Psi^- \right>$, $\left| \Phi^+ \right>$ and $\left| \Phi^- \right>$) gives $00$ (respectively $01$, $10$ and $11$).
+This can be written with the QX-simulator API as follows:
 
-To be continued.
+```python
+phiPlus = 1/math.sqrt(2) * np.array([1, 0, 0, 1])
+phiMinus = 1/math.sqrt(2) * np.array([1, 0, 0, -1])
+psiPlus = 1/math.sqrt(2) * np.array([0, 1, 1, 0])
+psiMinus = 1/math.sqrt(2) * np.array([0, 1, -1, 0])
+
+b00 = np.array([[1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
+b01 = np.array([[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]])
+b10 = np.array([[0, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]])
+b11 = np.array([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1]])
+
+def oneOne(i, j):
+    res = np.zeros((4, 4))
+    res[i, j] = 1
+    return res
+
+k0 = [np.kron(np.outer(phiPlus, phiPlus.conj().T), oneOne(0, j)) for j in range(4)]
+k1 = [np.kron(np.outer(phiMinus, phiMinus.conj().T), oneOne(1, j)) for j in range(4)]
+k2 = [np.kron(np.outer(psiPlus, psiPlus.conj().T), oneOne(2, j)) for j in range(4)]
+k3 = [np.kron(np.outer(psiMinus, psiMinus.conj().T), oneOne(3, j)) for j in range(4)]
+
+measure_bell = ("qqbb", lambda: [i for l in [k0, k1, k2, k3] for i in l])```
+
+Measuring quantum states with this new operation works as expected:
+
+```
+h q[0] 
+cnot q[0],q[1]
+
+measure_bell q[0], q[1], b[1], b[0] # 00
+```
+
+```
+x q[0]
+h q[0] 
+cnot q[0],q[1]
+
+measure_bell q[0], q[1], b[1], b[0] # 01
+```
 
 ### Kraus operators specification
 
