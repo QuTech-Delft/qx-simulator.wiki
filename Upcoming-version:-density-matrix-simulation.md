@@ -178,7 +178,7 @@ $$\left| \Psi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 00 \right> - \left| 1
 $$\left| \Phi^+ \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> + \left| 10 \right> \right)$$
 $$\left| \Phi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> - \left| 10 \right> \right)$$
 
-Assume we want to write the result of the measurement in two classical bits $b_0b_1$ such that measuring $\left| \Psi^+ \right>$ (respectively $\left| \Psi^- \right>$, $\left| \Phi^+ \right>$ and $\left| \Phi^- \right>$) gives $00$ (respectively $01$, $10$ and $11$).
+Assume we want to write the result of the measurement in two classical bits $b_1b_0$ such that measuring $\left| \Psi^+ \right>$ (respectively $\left| \Psi^- \right>$, $\left| \Phi^+ \right>$ and $\left| \Phi^- \right>$) gives $00$ (respectively $01$, $10$ and $11$).
 This can be written with the QX-simulator API as follows:
 
 ```python
@@ -202,7 +202,8 @@ k1 = [np.kron(np.outer(phiMinus, phiMinus.conj().T), oneOne(1, j)) for j in rang
 k2 = [np.kron(np.outer(psiPlus, psiPlus.conj().T), oneOne(2, j)) for j in range(4)]
 k3 = [np.kron(np.outer(psiMinus, psiMinus.conj().T), oneOne(3, j)) for j in range(4)]
 
-measure_bell = ("qqbb", lambda: [i for l in [k0, k1, k2, k3] for i in l])```
+measure_bell = ("qqbb", lambda: [i for l in [k0, k1, k2, k3] for i in l])
+```
 
 Measuring quantum states with this new operation works as expected:
 
