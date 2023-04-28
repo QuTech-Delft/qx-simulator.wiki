@@ -189,11 +189,6 @@ phiMinus = 1/math.sqrt(2) * np.array([1, 0, 0, -1])
 psiPlus = 1/math.sqrt(2) * np.array([0, 1, 1, 0])
 psiMinus = 1/math.sqrt(2) * np.array([0, 1, -1, 0])
 
-b00 = np.array([[1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
-b01 = np.array([[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]])
-b10 = np.array([[0, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]])
-b11 = np.array([[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1]])
-
 def oneOne(i, j):
     res = np.zeros((4, 4))
     res[i, j] = 1
