@@ -205,6 +205,8 @@ k3 = [np.kron(np.outer(psiMinus, psiMinus.conj().T), oneOne(3, j)) for j in rang
 measure_bell = ("qqbb", lambda: [i for l in [k0, k1, k2, k3] for i in l])
 ```
 
+Note that this quantum operation operates on 2 qubits and 2 classical bits, and makes use of 16 Kraus operators.
+
 Measuring quantum states with this new operation works as expected:
 
 ```
