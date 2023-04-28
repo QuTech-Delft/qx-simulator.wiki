@@ -173,12 +173,12 @@ In the new simulator, classical bits are no longer implicit in the input cQasm. 
 In this regard, the classical `not` gate is defined using the same matrix as the quantum Pauli-X gate.
 
 To see all the power of this approach, let's define measurement operators in the bell basis, as described [on Wikipedia](https://en.wikipedia.org/wiki/Bell_state#Bell_basis):
-$$\left| \Psi^+ \right> = \frac{1}{\sqrt{2}} \left( \left| 00 \right> + \left| 11 \right> \right)$$
-$$\left| \Psi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 00 \right> - \left| 11 \right> \right)$$
-$$\left| \Phi^+ \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> + \left| 10 \right> \right)$$
-$$\left| \Phi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> - \left| 10 \right> \right)$$
+$$\left| \Phi^+ \right> = \frac{1}{\sqrt{2}} \left( \left| 00 \right> + \left| 11 \right> \right)$$
+$$\left| \Phi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 00 \right> - \left| 11 \right> \right)$$
+$$\left| \Psi^+ \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> + \left| 10 \right> \right)$$
+$$\left| \Psi^- \right> = \frac{1}{\sqrt{2}} \left( \left| 01 \right> - \left| 10 \right> \right)$$
 
-Assume we want to write the result of the measurement in two classical bits $b_1b_0$ such that measuring $\left| \Psi^+ \right>$ (respectively $\left| \Psi^- \right>$, $\left| \Phi^+ \right>$ and $\left| \Phi^- \right>$) gives $00$ (respectively $01$, $10$ and $11$).
+Assume we want to write the result of the measurement in two classical bits $b_1b_0$ such that measuring $\left| \Phi^+ \right>$ (respectively $\left| \Phi^- \right>$, $\left| \Psi^+ \right>$ and $\left| \Psi^- \right>$) gives $00$ (respectively $01$, $10$ and $11$).
 This can be written with the QX-simulator API as follows:
 
 ```python
